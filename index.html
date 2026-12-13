@@ -760,7 +760,8 @@ function loadLevel(i,fresh){
   padEl.classList.remove('troll');
   if(fresh){g.lvDeaths=0; g.banner=2; g.ghosts=[];}
   // Setiap level dimulai dengan karakter keluar dari pintu.
-  g.entryT=0; g.entryX=g.p.x; g.entryDoorX=Math.max(8,g.p.x-5);
+  g.entryT=0; g.entryX=g.p.x; g.entryDoorX=Math.max(8,g.p.x-1);
+  g.entryDoorY=g.p.y+g.p.h-14; g.fade=1;
   g.state='entry';
   if(fresh) g.entryHint=L.hint;
   else g.entryHint=(b.help&&g.lvDeaths>=b.helpAt)?b.help:'';
@@ -800,8 +801,9 @@ function die(){
 }
 
 function win(){
-  g.state='trans'; g.fade=0; sfx.door();
-  const next=g.lv+1;
+  const next=g.lv+1, p=g.p;
+  g.exitT=0; g.exitX=p.x; g.exitY=p.y; g.exitDoorX=p.x-1;
+  g.exitDoorY=p.y+p.h-14; g.fade=0; g.state='exit'; sfx.door();
   if(next>=LEVELS.length){ save.lv=0; store(); g.nextFn=()=>{g.state='done'; g.endTime=(performance.now()-g.t0)/1000;}; }
   else { save.lv=next; store(); g.nextFn=()=>loadLevel(next,true); }
 }
@@ -847,11 +849,19 @@ function update(dt){
     if(g.introDead&&(g.introT-g.deadAt>2.4||(jp&&g.introT-g.deadAt>.4))){ g.introOpen=0; g.letter=null; loadLevel(save.lv,true); }
     return;
   }
-  if(g.state==='trans'){ g.fade+=dt*2.5; if(g.fade>=1){ g.nextFn(); g.fade=1; } return; }
+  if(g.state==='exit'){
+    g.exitT+=dt; const p=g.p, t=Math.min(1,g.exitT/.82);
+    // Karakter berjalan masuk ke pintu sebelum lokasi level berganti.
+    p.x=g.exitX+Math.sin(t*Math.PI/2)*9; p.face=1; p.walk=t<1?g.exitT:0;
+    g.fade=Math.max(0,(t-.35)/.65);
+    if(t>=1){ g.state='trans'; g.fade=0; sfx.door(); }
+    return;
+  }
+  if(g.state==='trans'){ g.fade+=dt*2.8; if(g.fade>=1){ g.nextFn(); g.fade=1; } return; }
   if(g.state==='entry'){
-    g.entryT+=dt;
+    g.entryT+=dt; g.fade=Math.max(0,g.fade-dt*2.2);
     const p=g.p, t=Math.min(1,g.entryT/1.05);
-    // Karakter melangkah keluar dari ambang pintu; kontrol aktif setelah animasi selesai.
+    // Karakter keluar dari ambang pintu dan melangkah ke arena baru.
     p.x=g.entryX+Math.sin(t*Math.PI/2)*14;
     p.face=1; p.walk=t<1?g.entryT:0; p.vx=0; p.vy=0;
     if(t>=1){ g.state='play'; if(g.entryHint) say(g.entryHint,3); g.entryHint=''; }
@@ -1156,7 +1166,7 @@ function draw(){
       for(let yy=e.y;yy<e.y+e.h;yy+=6){ctx.beginPath();ctx.moveTo(e.x+e.w-2,yy);ctx.lineTo(e.x+e.w+4,yy+3);ctx.lineTo(e.x+e.w-2,yy+6);ctx.fill();} }
   }
   // pemain
-  if(g.state==='play'||g.state==='trans'||g.state==='entry'){
+  if(g.state==='play'||g.state==='trans'||g.state==='entry'||g.state==='exit'){
     const p=g.p; let fr=null;
     if(p.ground){
       // Bayangan lembut membantu membaca posisi karakter tanpa mengubah hitbox.
@@ -1166,10 +1176,8 @@ function draw(){
     if(!p.ground) fr=SPR_AIR; else if(p.walk>0) fr=(Math.floor(p.walk*10)%2)?SPR_W1:SPR_W2;
     sprite(Math.round(p.x)-1,Math.round(p.y+p.h)-12,p.face,fr);
   }
-  if(g.state==='entry'){
-    // Pintu masuk animasi berada tepat di belakang titik spawn.
-    drawDoor({x:g.entryDoorX,y:128,locked:false,fake:false});
-  }
+  if(g.state==='entry') drawDoor({x:g.entryDoorX,y:g.entryDoorY,locked:false,fake:false});
+  if(g.state==='exit') drawDoor({x:g.exitDoorX,y:g.exitDoorY,locked:false,fake:false});
   for(const q of g.parts) px(Math.round(q.x),Math.round(q.y),2,2,q.c);
   if(mir) ctx.restore();
   ctx.restore();
@@ -1196,7 +1204,7 @@ function draw(){
     text('◀ ▶ pilih · ▲ oke',W/2,96,5,C.bg); }
   if(g.state==='trans'||g.fade>0){
     ctx.globalAlpha=Math.min(1,g.fade); px(0,0,W,H,C.ink); ctx.globalAlpha=1;
-    if(g.state==='trans'&&g.fade>.38&&g.lv<LEVELS.length-1){
+    if((g.state==='trans'||g.state==='exit')&&g.fade>.18&&g.lv<LEVELS.length-1){
       text('MENUJU TEMPAT BARU',W/2,76,7,C.gold);
       text('LEVEL '+String(g.lv+2).padStart(2,'0'),W/2,91,6,C.bg);
     }
