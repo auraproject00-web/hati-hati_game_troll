@@ -1256,7 +1256,7 @@ cv.addEventListener('pointerdown',e=>{
 let last=performance.now(), accT=0; const STEP=1/60;
 function frame(now){
   accT+=Math.min(.1,(now-last)/1000); last=now;
-  { const show=g.state==='menu'; if(levelsUi.hidden===false&&g.state!=='menu') closeLevelSelect(); document.getElementById('app').classList.toggle('menu-mode',show&&!levelsUi.hidden); document.getElementById('menu-ui').hidden=!show||!levelsUi.hidden; document.getElementById('menu-progress').innerHTML='LEVEL '+String((save.lv|0)+1).padStart(2,'0')+' <small>/ '+LEVELS.length+'</small>'; document.getElementById('menu-deaths').textContent=String(save.deaths|0).padStart(3,'0'); document.getElementById('menu-current-char').textContent='PLAYING AS · '+curChar().name.toUpperCase(); if(rsEl.hidden===show) rsEl.hidden=!show; if(bcEl.hidden===show) bcEl.hidden=!show; if(bhEl.hidden!==show) bhEl.hidden=show;
+  { const show=g.state==='menu'; if(!show&&levelsUi.hidden===false) closeLevelSelect(); document.getElementById('app').classList.toggle('menu-mode',show&&!levelsUi.hidden); document.getElementById('menu-ui').hidden=!show||!levelsUi.hidden; document.getElementById('menu-progress').innerHTML='LEVEL '+String((save.lv|0)+1).padStart(2,'0')+' <small>/ '+LEVELS.length+'</small>'; document.getElementById('menu-deaths').textContent=String(save.deaths|0).padStart(3,'0'); document.getElementById('menu-current-char').textContent='PLAYING AS · '+curChar().name.toUpperCase(); if(rsEl.hidden===show) rsEl.hidden=!show; if(bcEl.hidden===show) bcEl.hidden=!show; if(bhEl.hidden!==show) bhEl.hidden=show;
     if(g.state!=='play'&&g.state!=='dead'&&padEl.classList.contains('troll')) padEl.classList.remove('troll'); }
   while(accT>=STEP){ update(STEP); accT-=STEP; }
   draw(); requestAnimationFrame(frame);
