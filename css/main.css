@@ -498,3 +498,27 @@ body[data-theme="dark"] #levels-play{background:#f0f2f6;color:#17191f;}
  .levels-footer>span{font-size:8px;}
  #levels-play{gap:12px;padding:12px;}
 }
+
+
+/* GAMEPLAY HUD — clean companion to the approved menu */
+#game-hud{width:min(100%,960px);display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px;border:1px solid var(--line);border-radius:13px;background:var(--surface);color:var(--ink);box-shadow:0 5px 18px rgba(20,28,42,.06);}
+#game-hud[hidden]{display:none!important;}
+.hud-level{display:flex;min-width:0;flex-direction:column;gap:5px;}
+.hud-kicker,.hud-stat span{font-size:8px;font-weight:850;letter-spacing:.13em;color:var(--muted);}
+.hud-level strong{overflow:hidden;font-size:12px;font-weight:850;letter-spacing:-.02em;text-overflow:ellipsis;white-space:nowrap;}
+.hud-stats{display:flex;align-items:center;gap:18px;}
+.hud-stat{display:flex;flex-direction:column;gap:5px;text-align:right;}
+.hud-stat strong{font-size:13px;font-weight:900;font-variant-numeric:tabular-nums;}
+@media(max-width:420px){
+ #game-hud{padding:9px 11px;border-radius:11px;}
+ .hud-stats{gap:11px;}
+ .hud-kicker,.hud-stat span{font-size:7px;}
+ .hud-level strong{font-size:10px;max-width:155px;}
+ .hud-stat strong{font-size:11px;}
+}
+@media (orientation:landscape) and (max-height:560px){
+ #game-hud{padding:6px 12px;}
+ .hud-level{gap:3px;}
+ .hud-kicker,.hud-stat span{font-size:7px;}
+ .hud-level strong,.hud-stat strong{font-size:10px;}
+}
