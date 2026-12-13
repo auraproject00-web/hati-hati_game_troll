@@ -1194,7 +1194,13 @@ function draw(){
   if(g.quit){ px(60,44,200,66,C.ink); text('Yakin keluar?',W/2,52,8,C.gold);
     ['YA','TIDAK'].forEach((w,i)=>{ const x=W/2+(i?40:-40); if(i===g.quit.sel){ px(x-28,68,56,18,C.gold); px(x-27,69,54,16,C.ink); } text(w,x,74,7,i===g.quit.sel?C.gold:C.bg); });
     text('◀ ▶ pilih · ▲ oke',W/2,96,5,C.bg); }
-  if(g.state==='trans'||g.fade>0){ ctx.globalAlpha=Math.min(1,g.fade); px(0,0,W,H,C.ink); ctx.globalAlpha=1; }
+  if(g.state==='trans'||g.fade>0){
+    ctx.globalAlpha=Math.min(1,g.fade); px(0,0,W,H,C.ink); ctx.globalAlpha=1;
+    if(g.state==='trans'&&g.fade>.38&&g.lv<LEVELS.length-1){
+      text('MENUJU TEMPAT BARU',W/2,76,7,C.gold);
+      text('LEVEL '+String(g.lv+2).padStart(2,'0'),W/2,91,6,C.bg);
+    }
+  }
   ctx.restore();
 }
 
