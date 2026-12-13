@@ -26,6 +26,7 @@
         <div class="menu-actions">
           <button id="menu-play" class="menu-primary" type="button"><span>Mulai bermain</span><b>↗</b></button>
           <button id="menu-character" class="menu-secondary" type="button"><span class="menu-avatar">☺</span> Pilih karakter</button>
+          <button id="menu-levels" class="menu-secondary" type="button"><span class="menu-avatar">▦</span> Pilih level</button>
         </div>
         <div class="menu-hint"><span>↵</span> ENTER UNTUK MULAI <span class="menu-hint-sep">·</span> <span>← →</span> PILIH LEVEL SAAT UJI COBA</div>
       </div>
@@ -45,6 +46,16 @@
       <div class="menu-current"><span class="current-pulse"></span><span id="menu-current-char">READY TO GET TROLLED?</span></div>
       <div class="menu-utilities"><button id="menu-theme" type="button" aria-label="Ganti tema">◐ <span>AUTO</span></button><button id="menu-music" type="button" aria-label="Musik nyala atau mati">♫ <span>SOUND</span></button></div>
     </div>
+  </section>
+  <section id="levels-ui" aria-label="Pilih level" hidden>
+    <header class="levels-header">
+      <button id="levels-back" class="levels-back" type="button" aria-label="Kembali ke menu">←</button>
+      <div><div class="levels-kicker">HATI HATI / LEVEL SELECT</div><h2>Pilih <span>tantangan.</span></h2><p>Pilih level yang ingin lo hadapi. Hati-hati, jangan gampang percaya.</p></div>
+      <div class="levels-progress"><span>PROGRES</span><strong id="levels-progress-value">01 / 55</strong></div>
+    </header>
+    <div class="levels-toolbar"><span>DAFTAR LEVEL</span><span id="levels-count">55 LEVEL</span></div>
+    <div id="levels-grid" class="levels-grid" role="list" aria-label="Daftar level"></div>
+    <footer class="levels-footer"><span><i class="level-legend-dot"></i> Tersedia <i class="level-legend-lock">⌑</i> Terkunci</span><button id="levels-play" type="button" disabled>MAIN LEVEL <b>↗</b></button></footer>
   </section>
   <div id="pad">
     <div class="grp">
@@ -184,6 +195,48 @@ function openChars(){ if(g.state!=='menu') return; g.state='chars'; g.pick=save.
 bhEl.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();goHome();});
 document.getElementById('menu-play').addEventListener('click',()=>{audioInit();jTap=1;});
 document.getElementById('menu-character').addEventListener('click',()=>openChars());
+const levelsUi=document.getElementById('levels-ui');
+const levelsGrid=document.getElementById('levels-grid');
+let chosenLevel=save.lv|0;
+function openLevelSelect(){
+  if(g.state!=='menu') return;
+  chosenLevel=save.lv|0;
+  renderLevelSelect();
+  document.getElementById('menu-ui').hidden=true;
+  levelsUi.hidden=false;
+  document.getElementById('app').classList.add('levels-mode');
+}
+function closeLevelSelect(){
+  levelsUi.hidden=true;
+  document.getElementById('app').classList.remove('levels-mode');
+  document.getElementById('menu-ui').hidden=(g.state!=='menu');
+}
+function renderLevelSelect(){
+  const total=LEVELS.length, unlocked=PICK?total:Math.min(total,(save.lv|0)+1);
+  levelsGrid.innerHTML='';
+  LEVELS.forEach((level,i)=>{
+    const available=i<unlocked;
+    const card=document.createElement('button');
+    card.type='button'; card.className='level-card'+(i===chosenLevel?' selected':'')+(!available?' locked':'');
+    card.disabled=!available; card.setAttribute('role','listitem');
+    card.setAttribute('aria-label',available?'Level '+(i+1)+': '+level.name:'Level '+(i+1)+' terkunci');
+    const num=String(i+1).padStart(2,'0');
+    card.innerHTML='<span class="level-card-top"><span class="level-number">'+num+'</span><span class="level-state">'+(available?(i<save.lv?'✓':'PLAY'):'⌑')+'</span></span><strong>'+level.name.replace(/[&<>"]/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]))+'</strong><span class="level-card-hint">'+(available?(i===save.lv?'LEVEL BERIKUTNYA':i<save.lv?'SUDAH DILEWATI':'TERSEDIA'):'SELESAIKAN LEVEL SEBELUMNYA')+'</span>';
+    card.addEventListener('click',()=>{chosenLevel=i;renderLevelSelect();});
+    levelsGrid.appendChild(card);
+  });
+  document.getElementById('levels-progress-value').textContent=String(Math.min((save.lv|0)+1,total)).padStart(2,'0')+' / '+String(total).padStart(2,'0');
+  document.getElementById('levels-count').textContent=total+' LEVEL';
+  document.getElementById('levels-play').disabled=chosenLevel>=unlocked;
+  document.getElementById('levels-play').innerHTML='MAIN LEVEL <b>↗</b>';
+}
+document.getElementById('menu-levels').addEventListener('click',openLevelSelect);
+document.getElementById('levels-back').addEventListener('click',closeLevelSelect);
+document.getElementById('levels-play').addEventListener('click',()=>{
+  if(chosenLevel>=LEVELS.length||(!PICK&&chosenLevel>(save.lv|0))) return;
+  save.lv=chosenLevel;store();closeLevelSelect();audioInit();jTap=1;
+});
+
 document.getElementById('menu-theme').addEventListener('click',()=>themeEl.dispatchEvent(new Event('pointerdown',{bubbles:true,cancelable:true})));
 document.getElementById('menu-music').addEventListener('click',()=>bmEl.dispatchEvent(new Event('pointerdown',{bubbles:true,cancelable:true})));
 bcEl.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();openChars();});
@@ -1203,7 +1256,7 @@ cv.addEventListener('pointerdown',e=>{
 let last=performance.now(), accT=0; const STEP=1/60;
 function frame(now){
   accT+=Math.min(.1,(now-last)/1000); last=now;
-  { const show=g.state==='menu'; document.getElementById('app').classList.toggle('menu-mode',show); document.getElementById('menu-ui').hidden=!show; document.getElementById('menu-progress').innerHTML='LEVEL '+String((save.lv|0)+1).padStart(2,'0')+' <small>/ '+LEVELS.length+'</small>'; document.getElementById('menu-deaths').textContent=String(save.deaths|0).padStart(3,'0'); document.getElementById('menu-current-char').textContent='PLAYING AS · '+curChar().name.toUpperCase(); if(rsEl.hidden===show) rsEl.hidden=!show; if(bcEl.hidden===show) bcEl.hidden=!show; if(bhEl.hidden!==show) bhEl.hidden=show;
+  { const show=g.state==='menu'; if(levelsUi.hidden===false&&g.state!=='menu') closeLevelSelect(); document.getElementById('app').classList.toggle('menu-mode',show&&!levelsUi.hidden); document.getElementById('menu-ui').hidden=!show||!levelsUi.hidden; document.getElementById('menu-progress').innerHTML='LEVEL '+String((save.lv|0)+1).padStart(2,'0')+' <small>/ '+LEVELS.length+'</small>'; document.getElementById('menu-deaths').textContent=String(save.deaths|0).padStart(3,'0'); document.getElementById('menu-current-char').textContent='PLAYING AS · '+curChar().name.toUpperCase(); if(rsEl.hidden===show) rsEl.hidden=!show; if(bcEl.hidden===show) bcEl.hidden=!show; if(bhEl.hidden!==show) bhEl.hidden=show;
     if(g.state!=='play'&&g.state!=='dead'&&padEl.classList.contains('troll')) padEl.classList.remove('troll'); }
   while(accT>=STEP){ update(STEP); accT-=STEP; }
   draw(); requestAnimationFrame(frame);
