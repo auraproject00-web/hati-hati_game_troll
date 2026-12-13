@@ -1100,6 +1100,30 @@ function drawDoor(e){
   if(!e.locked&&!e.fake){ const a=(Math.sin(g.anim*4)+1)/2; ctx.globalAlpha=.25+.25*a; px(x+3,y+4,4,1,C.gold); ctx.globalAlpha=1; }
 }
 
+function drawWorldBackdrop(){
+  // Dekorasi atmosfer tipis di belakang arena; tidak ikut collision atau gameplay.
+  ctx.save();
+  ctx.globalAlpha=.22;
+  ctx.fillStyle='#b8cbb8';
+  for(let i=0;i<7;i++){
+    const x=((i*61+g.lv*17)%360)-20;
+    const y=24+(i%3)*25;
+    ctx.beginPath(); ctx.arc(x,y,7+(i%3)*2,0,Math.PI*2); ctx.fill();
+    ctx.fillRect(x-11,y+2,22,5);
+  }
+  ctx.globalAlpha=.16;
+  ctx.fillStyle='#91b7a8';
+  ctx.beginPath(); ctx.moveTo(0,128);
+  for(let x=0;x<=W;x+=20){
+    const y=116+Math.sin((x+g.lv*13)*.025)*5+Math.sin(x*.055)*3;
+    ctx.lineTo(x,y);
+  }
+  ctx.lineTo(W,H); ctx.lineTo(0,H); ctx.closePath(); ctx.fill();
+  ctx.globalAlpha=.10;
+  ctx.strokeStyle='#6d9b8d'; ctx.lineWidth=1;
+  for(let x=12;x<W;x+=32){ ctx.beginPath(); ctx.moveTo(x,18); ctx.lineTo(x,118); ctx.stroke(); }
+  ctx.restore();
+}
 function draw(){
   ctx.setTransform(1,0,0,1,0,0);
   const sc=Math.min(cv.width/W, cv.height/H), ox=(cv.width-W*sc)/2, oy=(cv.height-H*sc)/2;
@@ -1113,6 +1137,7 @@ function draw(){
   if(g.state==='chars'){ drawChars(); ctx.restore(); return; }
 
   px(0,0,W,H,C.bg);
+  drawWorldBackdrop();
   ctx.save(); if(g.cam){ ctx.translate(g.cam,0); px(-g.cam,0,g.cam,H,C.wall); }
   const mir=(g.L&&g.L.mirror)||g.mirT>0; if(mir){ ctx.save(); ctx.translate(W,0); ctx.scale(-1,1); }
   for(let ty=0;ty<ROWS;ty++)for(let tx=0;tx<COLS;tx++){
