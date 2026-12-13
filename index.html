@@ -863,10 +863,18 @@ function update(dt){
     // Urutan: judul di layar gelap, pintu terbuka, karakter keluar sampai benar-benar bebas dari kusen.
     const reveal=Math.max(0,g.entryT-.72);
     g.fade=Math.max(0,1-reveal/0.48);
-    const p=g.p, t=Math.min(1,reveal/1.25);
-    p.x=g.entryX+Math.sin(t*Math.PI/2)*27;
-    p.face=1; p.walk=t>0&&t<1?reveal:0; p.vx=0; p.vy=0;
-    if(t>=1){ p.x=g.entryX+27; p.walk=0; g.state='play'; if(g.entryHint) say(g.entryHint,3); g.entryHint=''; }
+    const p=g.p, t=Math.min(1,reveal/1.55);
+    // Spawn stabile di lantai: jangan biarkan sprite memakai pose jatuh selama animasi pintu.
+    p.y=139; p.ground=true; p.on=null; p.vx=0; p.vy=0; p.face=1;
+    // Karakter mulai tersembunyi di ambang, lalu keluar sampai seluruh sprite bebas dari kusen.
+    p.x=g.entryX+Math.sin(t*Math.PI/2)*38;
+    p.walk=(t>0&&t<1)?reveal:0;
+    if(t>=1){
+      p.x=g.entryX+38; p.walk=0; p.ground=true;
+      g.state='play';
+      if(g.entryHint) say(g.entryHint,3);
+      g.entryHint='';
+    }
     return;
   }
 
