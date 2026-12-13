@@ -360,3 +360,50 @@ body[data-theme="dark"] .menu-art{background:radial-gradient(circle at 50% 43%,r
 @media(prefers-reduced-motion:reduce){
   .art-character{animation:none!important;transform:translateX(-50%)!important;}
 }
+
+
+/* MASCOT PASS 03 — connected silhouette and clearer trap story */
+.menu-art:before{opacity:.34;background-size:38px 38px;}
+.art-orbit{opacity:.35;}
+.orbit-two{opacity:.22;}
+.art-cross,.art-spark{opacity:.25;}
+.art-character{width:132px;height:174px;bottom:24%;z-index:3;}
+.art-helmet{left:16px;top:4px;width:100px;height:67px;}
+.art-face{top:57px;left:46px;}
+.art-neck{
+  position:absolute;z-index:1;left:57px;top:75px;width:18px;height:20px;
+  background:#e9b844;border-left:5px solid #20272a;border-right:5px solid #20272a;
+  border-radius:0 0 5px 5px;
+}
+.art-arms{
+  position:absolute;z-index:1;left:26px;top:99px;width:80px;height:25px;
+  border:5px solid #20272a;border-radius:12px 12px 9px 9px;
+  background:#e9b844;
+  box-shadow:inset 0 -4px 0 rgba(130,82,18,.15);
+}
+.art-body{
+  top:91px;left:44px;width:48px;height:47px;z-index:2;
+  border-radius:12px 12px 10px 10px;
+  background:linear-gradient(145deg,#69b8c5,#438b9c);
+}
+.art-body:before{
+  content:"";position:absolute;left:8px;top:8px;width:22px;height:4px;
+  border:0;border-radius:4px;background:rgba(255,255,255,.22);
+  transform:none;
+}
+.art-body:after{display:none;}
+.art-foot{top:133px;width:28px;height:20px;z-index:3;}
+.foot-left{left:34px;}.foot-right{right:34px;}
+.art-platform{z-index:1;}
+.art-spikes{left:23%;right:23%;bottom:16%;z-index:2;justify-content:space-between;}
+.art-spikes i{border-left-width:11px;border-right-width:11px;border-bottom-width:23px;}
+.tag-top{top:13%;right:8%;transform:rotate(2deg);}
+.tag-bottom{bottom:9%;left:7%;transform:rotate(-2deg);}
+@media(max-width:760px){
+ .art-character{bottom:24%;transform:translateX(-50%) scale(.76);transform-origin:bottom center;animation:mascot-idle-mobile 3.6s ease-in-out infinite;}
+ .art-spikes{left:22%;right:22%;bottom:15%;}
+}
+@media(max-width:390px){
+ .art-character{bottom:23%;transform:translateX(-50%) scale(.70);animation:mascot-idle-small 3.6s ease-in-out infinite;}
+ .art-spikes{left:20%;right:20%;bottom:14%;}
+}
