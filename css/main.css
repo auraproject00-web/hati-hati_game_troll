@@ -1,0 +1,48 @@
+/* Layout: canvas game di atas, bar tombol sentuh di bawah. Satu tema gelap toska (sengaja). */
+:root{
+  --bg:#10302c; --panel:#174640; --btn:#2a7d72; --btnOn:#ffc83c; --ink:#f4e4bc; --line:#0b201d;
+  --pix:'Press Start 2P', ui-monospace, monospace;
+  color-scheme:dark;
+}
+html,body{height:100%;touch-action:manipulation;}
+body{background:var(--bg);color:var(--ink);font-family:var(--pix);overflow:hidden;touch-action:none;
+  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;}
+#app{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:8px;box-sizing:border-box;}
+canvas{display:block;image-rendering:pixelated;border:3px solid var(--line);border-radius:4px;max-width:100%;background:#000;}
+#pad{display:flex;justify-content:space-between;align-items:center;width:100%;max-width:640px;gap:12px;}
+.grp{display:flex;gap:12px;}
+.b{width:74px;height:62px;border:3px solid var(--line);border-radius:10px;background:var(--btn);color:var(--ink);
+  font-family:var(--pix);font-size:20px;display:flex;align-items:center;justify-content:center;
+  box-shadow:0 5px 0 var(--line);touch-action:none;cursor:pointer;}
+.b.on{background:var(--btnOn);color:var(--line);transform:translateY(3px);box-shadow:0 2px 0 var(--line);}
+.b:focus-visible{outline:3px solid var(--btnOn);outline-offset:2px;}
+#bj{width:96px;}
+#bm,#bh,#bc{width:52px;height:44px;font-size:14px;}
+.grp.mid{gap:8px;}
+.b[hidden]{display:none;}
+#breset{position:fixed;top:calc(env(safe-area-inset-top,0px) + 12px);left:50%;transform:translateX(-50%);z-index:5;
+  font-family:var(--pix);font-size:9px;padding:9px 12px;border:3px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);box-shadow:0 3px 0 var(--line);cursor:pointer;}
+#breset.confirm{background:#e2574c;color:#fff;}
+#breset:focus-visible{outline:3px solid var(--btnOn);outline-offset:2px;}
+#bm.off{opacity:.45;text-decoration:line-through;}
+/* level 'Tombol Kabur': posisi tombol dibalik */
+#pad.troll,#pad.troll .grp{flex-direction:row-reverse;}
+#tip{display:none;font-size:8px;opacity:.6;text-align:center;line-height:1.6;}
+@media (hover:hover) and (pointer:fine){ #tip{display:block} }
+/* HP sempit (portrait): kecilin dikit biar ⌂/☺ + ♪ muat di satu baris */
+@media (max-width:420px){
+  #pad{gap:8px;} .grp{gap:8px;} .grp.mid{gap:6px;}
+  .b{width:62px;font-size:18px;} #bj{width:76px;}
+  #bm,#bh,#bc{width:42px;font-size:13px;}
+}
+@media (prefers-reduced-motion: reduce){ .b{transition:none} }
+/* Landscape HP: game di atas, baris tombol di bawah (lebih pendek biar game tetap besar) */
+@media (orientation:landscape) and (max-height:560px){
+  #app{gap:8px;padding-block:6px;}
+  #tip{display:none;}
+  #pad{max-width:none;}
+  #pad .b{height:50px;width:76px;font-size:16px;}
+  #pad #bj{width:120px;}
+  #pad #bm,#pad #bh,#pad #bc{width:52px;height:40px;}
+}
