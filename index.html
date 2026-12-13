@@ -759,10 +759,18 @@ function loadLevel(i,fresh){
   g.rev=!!L.rev; g.cam=0; g.mirT=0; g.pw=null; g.quit=null; g.spd=L.spd||1; g.jmul=1; g.gmul=L.gmul||1; g.hasKey=0; g.fakeBanner=0; g.idle=0; g.lvTime=0; g.parts=[]; g.saidRest=0; g.hideMati=0;
   padEl.classList.remove('troll');
   if(fresh){g.lvDeaths=0; g.banner=0; g.ghosts=[];}
-  // Setiap level dimulai dengan karakter keluar dari pintu.
-  g.entryT=0; g.entryX=g.p.x; g.entryDoorX=Math.max(8,g.p.x-1);
-  g.entryDoorY=g.p.y+g.p.h-14; g.fade=1;
-  g.state='entry';
+  // Gunakan SATU objek pintu asli level sebagai pintu masuk sementara.
+  // Simpan posisi pintu tujuan, pindahkan ke spawn, lalu kembalikan setelah animasi.
+  g.entryT=0; g.entryX=g.p.x; g.entryDoor=null;
+  for(let n=g.ents.length-1;n>=0;n--){
+    const e=g.ents[n];
+    if(e.kind==='door'&&!e.fake&&!e.fakeWin){
+      g.entryDoor={ref:e,x:e.x,y:e.y,hidden:e.hidden};
+      e.x=g.entryX-1; e.y=g.p.y+g.p.h-14; e.hidden=true;
+      break;
+    }
+  }
+  g.fade=1; g.state='entry';
   if(fresh) g.entryHint=L.hint;
   else g.entryHint=(b.help&&g.lvDeaths>=b.helpAt)?b.help:'';
 }
@@ -871,6 +879,13 @@ function update(dt){
     p.walk=(t>0&&t<1)?reveal:0;
     if(t>=1){
       p.x=g.entryX+30; p.walk=0; p.ground=true;
+      // Kembalikan pintu asli ke lokasi finish level; tidak ada pintu duplikat.
+      if(g.entryDoor){
+        g.entryDoor.ref.x=g.entryDoor.x;
+        g.entryDoor.ref.y=g.entryDoor.y;
+        g.entryDoor.ref.hidden=g.entryDoor.hidden;
+        g.entryDoor=null;
+      }
       g.state='play';
       if(g.entryHint) say(g.entryHint,3);
       g.entryHint='';
@@ -1189,8 +1204,11 @@ function draw(){
     if(!p.ground) fr=SPR_AIR; else if(p.walk>0) fr=(Math.floor(p.walk*10)%2)?SPR_W1:SPR_W2;
     sprite(Math.round(p.x)-1,Math.round(p.y+p.h)-12,p.face,fr);
   }
-  // Pintu menutupi karakter saat masih di ambang, lalu membuka ketika ia melangkah keluar.
-  if(g.state==='entry') drawDoor({x:g.entryDoorX,y:g.entryDoorY,locked:false,fake:false,open:Math.max(0,Math.min(1,(g.entryT-.72)/.42))});
+  // Render objek pintu ASLI di depan sprite selama animasi masuk.
+  if(g.state==='entry'&&g.entryDoor){
+    drawDoor({x:g.entryDoor.ref.x,y:g.entryDoor.ref.y,locked:!!g.entryDoor.ref.locked,fake:false,
+      open:Math.max(0,Math.min(1,(g.entryT-.72)/.42))});
+  }
   for(const q of g.parts) px(Math.round(q.x),Math.round(q.y),2,2,q.c);
   if(mir) ctx.restore();
   ctx.restore();
