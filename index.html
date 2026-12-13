@@ -1165,6 +1165,9 @@ function draw(){
     else if(e.kind==='chase'&&e.spd>0&&e.x>-10){ px(e.x-40,e.y,e.w+38,e.h,C.ink); ctx.fillStyle=C.ink;
       for(let yy=e.y;yy<e.y+e.h;yy+=6){ctx.beginPath();ctx.moveTo(e.x+e.w-2,yy);ctx.lineTo(e.x+e.w+4,yy+3);ctx.lineTo(e.x+e.w-2,yy+6);ctx.fill();} }
   }
+  // Pintu digambar di belakang karakter dan sejajar dengan dasar lantai.
+  if(g.state==='entry') drawDoor({x:g.entryDoorX,y:g.entryDoorY,locked:false,fake:false});
+  if(g.state==='exit') drawDoor({x:g.exitDoorX,y:g.exitDoorY,locked:false,fake:false});
   // pemain
   if(g.state==='play'||g.state==='trans'||g.state==='entry'||g.state==='exit'){
     const p=g.p; let fr=null;
@@ -1176,8 +1179,6 @@ function draw(){
     if(!p.ground) fr=SPR_AIR; else if(p.walk>0) fr=(Math.floor(p.walk*10)%2)?SPR_W1:SPR_W2;
     sprite(Math.round(p.x)-1,Math.round(p.y+p.h)-12,p.face,fr);
   }
-  if(g.state==='entry') drawDoor({x:g.entryDoorX,y:g.entryDoorY,locked:false,fake:false});
-  if(g.state==='exit') drawDoor({x:g.exitDoorX,y:g.exitDoorY,locked:false,fake:false});
   for(const q of g.parts) px(Math.round(q.x),Math.round(q.y),2,2,q.c);
   if(mir) ctx.restore();
   ctx.restore();
