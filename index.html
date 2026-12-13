@@ -865,12 +865,12 @@ function update(dt){
     g.fade=Math.max(0,1-reveal/0.48);
     const p=g.p, t=Math.min(1,reveal/1.55);
     // Spawn stabile di lantai: jangan biarkan sprite memakai pose jatuh selama animasi pintu.
-    p.y=139; p.ground=true; p.on=null; p.vx=0; p.vy=0; p.face=1;
-    // Karakter mulai tersembunyi di ambang, lalu keluar sampai seluruh sprite bebas dari kusen.
-    p.x=g.entryX+Math.sin(t*Math.PI/2)*38;
+    p.ground=true; p.on=null; p.vx=0; p.vy=0; p.face=1;
+    // Sprite mulai di balik daun pintu, lalu bergerak ke kanan melewati seluruh kusen.
+    p.x=g.entryX+Math.sin(t*Math.PI/2)*30;
     p.walk=(t>0&&t<1)?reveal:0;
     if(t>=1){
-      p.x=g.entryX+38; p.walk=0; p.ground=true;
+      p.x=g.entryX+30; p.walk=0; p.ground=true;
       g.state='play';
       if(g.entryHint) say(g.entryHint,3);
       g.entryHint='';
@@ -1177,20 +1177,20 @@ function draw(){
     else if(e.kind==='chase'&&e.spd>0&&e.x>-10){ px(e.x-40,e.y,e.w+38,e.h,C.ink); ctx.fillStyle=C.ink;
       for(let yy=e.y;yy<e.y+e.h;yy+=6){ctx.beginPath();ctx.moveTo(e.x+e.w-2,yy);ctx.lineTo(e.x+e.w+4,yy+3);ctx.lineTo(e.x+e.w-2,yy+6);ctx.fill();} }
   }
-  // Pintu digambar di belakang karakter dan sejajar dengan dasar lantai.
-  if(g.state==='entry') drawDoor({x:g.entryDoorX,y:g.entryDoorY,locked:false,fake:false,open:Math.max(0,Math.min(1,(g.entryT-.72)/.42))});
+  // Saat masuk level, karakter berada DI DALAM kusen: gambar sprite dahulu,
+  // lalu daun pintu di depannya agar karakter tidak tampak menempel di luar pintu.
   if(g.state==='exit') drawDoor({x:g.exitDoorX,y:g.exitDoorY,locked:false,fake:false});
-  // pemain
   if(g.state==='play'||g.state==='trans'||g.state==='entry'||g.state==='exit'){
     const p=g.p; let fr=null;
     if(p.ground){
-      // Bayangan lembut membantu membaca posisi karakter tanpa mengubah hitbox.
       ctx.save(); ctx.globalAlpha=.16; ctx.fillStyle='#17231f';
       ctx.beginPath(); ctx.ellipse(p.x+p.w/2,p.y+p.h+1,Math.max(4,p.w*.55),2,0,0,Math.PI*2); ctx.fill(); ctx.restore();
     }
     if(!p.ground) fr=SPR_AIR; else if(p.walk>0) fr=(Math.floor(p.walk*10)%2)?SPR_W1:SPR_W2;
     sprite(Math.round(p.x)-1,Math.round(p.y+p.h)-12,p.face,fr);
   }
+  // Pintu menutupi karakter saat masih di ambang, lalu membuka ketika ia melangkah keluar.
+  if(g.state==='entry') drawDoor({x:g.entryDoorX,y:g.entryDoorY,locked:false,fake:false,open:Math.max(0,Math.min(1,(g.entryT-.72)/.42))});
   for(const q of g.parts) px(Math.round(q.x),Math.round(q.y),2,2,q.c);
   if(mir) ctx.restore();
   ctx.restore();
