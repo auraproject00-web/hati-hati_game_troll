@@ -15,6 +15,10 @@
 <body>
 <div id="app">
   <canvas id="c" aria-label="Game Hati Hati"></canvas>
+  <div id="game-hud" aria-label="Informasi permainan" hidden>
+    <div class="hud-level"><span class="hud-kicker">SEDANG DIMAINKAN</span><strong id="hud-level-name">LEVEL 01 · PEMANASAN</strong></div>
+    <div class="hud-stats"><div class="hud-stat"><span>LEVEL</span><strong id="hud-level-count">01 / 55</strong></div><div class="hud-stat"><span>TOTAL MATI</span><strong id="hud-deaths">000</strong></div></div>
+  </div>
   <section id="menu-ui" aria-label="Menu utama Hati Hati">
     <div class="menu-topline"><span class="menu-mark"><i></i> HH / PLATFORMER</span><span class="menu-version">55 LEVELS · 5 CHARACTERS</span></div>
     <div class="menu-hero">
@@ -84,10 +88,10 @@ const C={bg:'#f4e4bc',bg2:'#ead6a6',wall:'#2a7d72',wallL:'#46a596',wallD:'#1b544
 const cv=document.getElementById('c'), ctx=cv.getContext('2d');
 cv.width=W*SC; cv.height=H*SC;
 function fit(){
-  const pad=document.getElementById('pad'), tip=document.getElementById('tip');
+  const pad=document.getElementById('pad'), tip=document.getElementById('tip'), hud=document.getElementById('game-hud');
   const land=matchMedia('(orientation:landscape) and (max-height:560px)').matches;
   const availW=Math.min(window.innerWidth-32, 1280);
-  const availH=land? window.innerHeight-pad.offsetHeight-40 : window.innerHeight-pad.offsetHeight-(tip.offsetHeight||0)-44;
+  const availH=land? window.innerHeight-pad.offsetHeight-(hud.hidden?0:hud.offsetHeight)-40 : window.innerHeight-pad.offsetHeight-(tip.offsetHeight||0)-(hud.hidden?0:hud.offsetHeight)-44;
   // isi lebar layar: area main tetap 16:9 di tengah, sisi kiri-kanan diisi tembok
   let h=Math.min(availH, availW*9/16*1.0), w=Math.min(availW, h*2.4);
   if(availW*9/16<availH){ h=availW*9/16; w=availW; }
@@ -1161,9 +1165,7 @@ function draw(){
     const p=g.p, cx=p.x+p.w/2, cy=p.y+p.h/2;
     ctx.save(); ctx.beginPath(); ctx.rect(0,0,W,H); ctx.arc(cx,cy,42,0,Math.PI*2,true);
     ctx.fillStyle='rgba(16,24,26,.97)'; ctx.fill(); ctx.restore(); }
-  // HUD di atas tembok atap
-  text('LV '+(g.lv+1)+'/'+LEVELS.length,4,1,8,C.bg,'left');
-  if(!g.hideMati) text((PICK?'UJI · ':'')+'MATI '+save.deaths,W-4,1,8,C.bg,'right');
+  // Informasi level dan jumlah mati ditampilkan pada HUD modern di luar canvas.
   if(g.L.name==='Sabar'&&g.ents[2].locked&&g.idle>.5){ const n=Math.max(0,7-g.idle); text('.'.repeat(Math.ceil(7-n)),W/2,1,8,C.gold); }
 
   if(g.state==='dead'&&g.deadT>.55){ drawDeathCard(Math.min(1,(g.deadT-.55)*4)); }
@@ -1256,7 +1258,15 @@ cv.addEventListener('pointerdown',e=>{
 let last=performance.now(), accT=0; const STEP=1/60;
 function frame(now){
   accT+=Math.min(.1,(now-last)/1000); last=now;
-  { const show=g.state==='menu'; if(!show&&levelsUi.hidden===false) closeLevelSelect(); document.getElementById('app').classList.toggle('menu-mode',show&&!levelsUi.hidden); document.getElementById('menu-ui').hidden=!show||!levelsUi.hidden; document.getElementById('menu-progress').innerHTML='LEVEL '+String((save.lv|0)+1).padStart(2,'0')+' <small>/ '+LEVELS.length+'</small>'; document.getElementById('menu-deaths').textContent=String(save.deaths|0).padStart(3,'0'); document.getElementById('menu-current-char').textContent='PLAYING AS · '+curChar().name.toUpperCase(); if(rsEl.hidden===show) rsEl.hidden=!show; if(bcEl.hidden===show) bcEl.hidden=!show; if(bhEl.hidden!==show) bhEl.hidden=show;
+  { const show=g.state==='menu';
+  const hud=document.getElementById('game-hud');
+  const hudVisible=['play','dead','trans'].includes(g.state);
+  if(hud.hidden===hudVisible){ hud.hidden=!hudVisible; requestAnimationFrame(fit); }
+  if(hudVisible){
+    document.getElementById('hud-level-name').textContent='LEVEL '+String((g.lv|0)+1).padStart(2,'0')+' · '+(g.L?.name||'');
+    document.getElementById('hud-level-count').textContent=String((g.lv|0)+1).padStart(2,'0')+' / '+String(LEVELS.length).padStart(2,'0');
+    document.getElementById('hud-deaths').textContent=String(save.deaths|0).padStart(3,'0');
+  } if(!show&&levelsUi.hidden===false) closeLevelSelect(); document.getElementById('app').classList.toggle('menu-mode',show&&!levelsUi.hidden); document.getElementById('menu-ui').hidden=!show||!levelsUi.hidden; document.getElementById('menu-progress').innerHTML='LEVEL '+String((save.lv|0)+1).padStart(2,'0')+' <small>/ '+LEVELS.length+'</small>'; document.getElementById('menu-deaths').textContent=String(save.deaths|0).padStart(3,'0'); document.getElementById('menu-current-char').textContent='PLAYING AS · '+curChar().name.toUpperCase(); if(rsEl.hidden===show) rsEl.hidden=!show; if(bcEl.hidden===show) bcEl.hidden=!show; if(bhEl.hidden!==show) bhEl.hidden=show;
     if(g.state!=='play'&&g.state!=='dead'&&padEl.classList.contains('troll')) padEl.classList.remove('troll'); }
   while(accT>=STEP){ update(STEP); accT-=STEP; }
   draw(); requestAnimationFrame(frame);
