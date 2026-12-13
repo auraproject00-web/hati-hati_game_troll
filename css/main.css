@@ -271,3 +271,92 @@ body[data-theme="dark"] .menu-art{background:radial-gradient(circle at 50% 43%,r
  .menu-current{font-size:7px;}
 }
 @media(prefers-reduced-motion:reduce){.art-character{animation:none;}}
+
+
+/* HERO ART REFINEMENT — cohesive mascot, calmer composition */
+.menu-art{
+  min-height:340px;
+  background:
+    radial-gradient(ellipse at 50% 42%,rgba(246,190,62,.20),transparent 38%),
+    linear-gradient(145deg,#183b35 0%,#102b27 65%,#0b211e 100%);
+}
+.menu-art:before{opacity:.55;background-size:34px 34px;mask-image:radial-gradient(ellipse at center,#000 15%,transparent 82%);}
+.art-orbit{border-color:rgba(231,244,225,.075);}
+.orbit-one{width:245px;height:175px;}
+.orbit-two{width:305px;height:215px;opacity:.45;}
+.art-cross,.art-spark{opacity:.48;}
+.art-platform{left:15%;right:15%;height:14px;transform:skewY(-5deg);}
+.platform-back{bottom:25%;background:linear-gradient(90deg,#285b50,#438575);box-shadow:0 9px 0 #081c19;}
+.platform-front{bottom:22%;left:19%;right:19%;height:7px;background:#e8b43a;box-shadow:0 5px 0 #946a1c;}
+.art-character{
+  width:118px;height:166px;left:50%;bottom:25%;
+  transform:translateX(-50%);
+  filter:drop-shadow(0 13px 12px rgba(0,0,0,.32));
+  animation:mascot-idle 3.6s ease-in-out infinite;
+}
+.art-helmet{
+  top:7px;left:9px;width:100px;height:67px;
+  border:6px solid #20272a;border-radius:48px 48px 16px 16px;
+  background:linear-gradient(145deg,#ffe58a 0%,#f5c43f 55%,#dfa027 100%);
+  box-shadow:inset 0 -7px 0 rgba(151,94,15,.15),inset 0 5px 0 rgba(255,255,255,.24);
+}
+.art-helmet:after{
+  bottom:-8px;left:-10px;width:106px;height:12px;
+  border:5px solid #20272a;border-radius:7px;background:#f2bd38;
+}
+.art-face{top:58px;left:39px;width:42px;height:25px;padding:3px 6px 0;z-index:2;}
+.art-face i{width:7px;height:10px;border-radius:50%;background:#20272a;}
+.art-body{
+  top:91px;left:35px;width:48px;height:43px;z-index:1;
+  border:5px solid #20272a;border-radius:12px 12px 9px 9px;
+  background:linear-gradient(135deg,#67b3c1,#3f8395);
+  box-shadow:inset 0 -5px 0 rgba(17,55,67,.16);
+}
+.art-body:before{
+  content:"";position:absolute;z-index:-1;left:-15px;top:5px;
+  width:68px;height:18px;border:5px solid #20272a;border-radius:9px;
+  background:#e9b844;transform:rotate(-4deg);
+}
+.art-body:after{
+  content:"";position:absolute;left:14px;top:-15px;width:10px;height:14px;
+  border-radius:4px;background:#20272a;
+}
+.art-foot{
+  top:128px;width:27px;height:20px;z-index:2;
+  border:5px solid #20272a;border-radius:7px;background:#e8b34a;
+  box-shadow:inset 0 -3px 0 rgba(130,82,18,.18);
+}
+.foot-left{left:24px;}.foot-right{right:23px;}
+.art-spikes{bottom:17%;left:17%;right:17%;opacity:.92;}
+.art-spikes i{border-left-width:9px;border-right-width:9px;border-bottom-width:20px;}
+.art-tag{font-size:7px;padding:7px 9px;letter-spacing:.1em;background:rgba(5,20,17,.48);border-color:rgba(255,255,255,.16);}
+.tag-top{top:16%;right:9%;transform:rotate(3deg);}
+.tag-bottom{bottom:10%;left:8%;transform:rotate(-3deg);}
+@keyframes mascot-idle{
+  0%,100%{transform:translate(-50%,0) rotate(-1deg);}
+  50%{transform:translate(-50%,-6px) rotate(1deg);}
+}
+@media(max-width:760px){
+  .menu-art{min-height:220px;max-height:240px;}
+  .art-character{bottom:25%;transform:translateX(-50%) scale(.76);transform-origin:bottom center;
+    animation:mascot-idle-mobile 3.6s ease-in-out infinite;}
+  .art-spikes{bottom:15%;}
+  .tag-top{top:12%;right:7%;}
+  .tag-bottom{bottom:8%;left:7%;}
+}
+@keyframes mascot-idle-mobile{
+  0%,100%{transform:translate(-50%,0) scale(.76) rotate(-1deg);}
+  50%{transform:translate(-50%,-5px) scale(.76) rotate(1deg);}
+}
+@media(max-width:390px){
+  .menu-art{min-height:200px;}
+  .art-character{bottom:24%;transform:translateX(-50%) scale(.70);animation:mascot-idle-small 3.6s ease-in-out infinite;}
+  .art-spikes{bottom:14%;}
+}
+@keyframes mascot-idle-small{
+  0%,100%{transform:translate(-50%,0) scale(.70) rotate(-1deg);}
+  50%{transform:translate(-50%,-4px) scale(.70) rotate(1deg);}
+}
+@media(prefers-reduced-motion:reduce){
+  .art-character{animation:none!important;transform:translateX(-50%)!important;}
+}
