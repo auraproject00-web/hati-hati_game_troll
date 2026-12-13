@@ -116,6 +116,8 @@ function applyUiTheme(){
   const prefersDark=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches;
   const effective=uiTheme==='system'?(prefersDark?'dark':'light'):uiTheme;
   document.body.dataset.theme=effective;
+  const themeMeta=document.querySelector('meta[name="theme-color"]');
+  if(themeMeta) themeMeta.content=effective==='dark'?'#111318':'#f3f4f6';
   if(themeEl){
     const labels={system:'AUTO',light:'LIGHT',dark:'DARK'};
     themeEl.textContent=uiTheme==='system'?'◐':(uiTheme==='light'?'☀':'☾');
